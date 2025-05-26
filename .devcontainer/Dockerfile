@@ -1,17 +1,104 @@
 FROM mcr.microsoft.com/vscode/devcontainers/cpp:ubuntu-24.04
 
+ARG NUM_THREADS=8
+
 SHELL [ "/bin/bash", "-c" ]
 
 RUN apt-get update && apt-get install -y autoconf libtool build-essential
 
+# Setup node.js
 RUN curl --silent --location https://deb.nodesource.com/setup_22.x | bash -
 RUN apt-get install -y nodejs
 RUN npm -v
 
+# Download and extract cpp sources
 WORKDIR /workspaces/cpp/sources/
 
 RUN wget -c https://github.com/emscripten-core/emsdk/archive/refs/tags/4.0.4.tar.gz -O - | tar -xz
+RUN wget -c https://github.com/libexpat/libexpat/releases/download/R_2_6_4/expat-2.6.4.tar.gz -O - | tar -xz
+RUN wget -c https://gitlab.cern.ch/geant4/geant4/-/archive/v11.3.2/geant4-v11.3.2.tar.gz -O - | tar -xz
+
+# download geant4 datasets
+WORKDIR /workspaces/cpp/geant4
+RUN mkdir datasets
+
+WORKDIR /workspaces/cpp/geant4/datasets
+RUN wget -c https://cern.ch/geant4-data/datasets/G4NDL.4.7.1.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4EMLOW.8.6.1.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4PhotonEvaporation.6.1.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4RadioactiveDecay.6.1.2.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4PARTICLEXS.4.1.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4PII.1.3.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4RealSurface.2.2.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4SAIDDATA.2.0.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4ABLA.3.3.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4INCL.1.2.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4ENSDFSTATE.3.0.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4CHANNELING.1.0.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4TENDL.1.4.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4NUDEXLIB.1.0.tar.gz -O - | tar -xz
+RUN wget -c https://cern.ch/geant4-data/datasets/G4URRPT.1.1.tar.gz -O - | tar -xz
+
+# Setup emscripten
 WORKDIR /workspaces/cpp/sources/emsdk-4.0.4
 RUN ./emsdk install 4.0.4
 RUN npm install -g typescript
 RUN ./emsdk activate 4.0.4
+
+# Setup expat library (native)
+WORKDIR /workspaces/cpp/sources/expat-2.6.4
+RUN mkdir install
+RUN ./configure --prefix=$(pwd)/install
+RUN make -j${NUM_THREADS}
+RUN make install
+
+# Setup expat library (wasm)
+RUN mkdir -p wasm/{build,install}
+WORKDIR /workspaces/cpp/sources/expat-2.6.4/wasm/build
+RUN source /workspaces/cpp/sources/emsdk-4.0.4/emsdk_env.sh && emcmake cmake -DCMAKE_INSTALL_PREFIX=../install ../..
+RUN source /workspaces/cpp/sources/emsdk-4.0.4/emsdk_env.sh && emmake make -j ${NUM_THREADS}
+RUN source /workspaces/cpp/sources/emsdk-4.0.4/emsdk_env.sh && emmake make install
+
+# Setup geant4 library (native)
+WORKDIR /workspaces/cpp/geant4
+RUN mkdir -p {build,install}
+WORKDIR /workspaces/cpp/geant4/build
+
+RUN cmake \
+    -DCMAKE_INSTALL_PREFIX=../install \
+    -DGEANT4_USE_SYSTEM_EXPAT=ON \
+    -DEXPAT_INCLUDE_DIR=../../sources/expat-2.6.4/install/include \
+    -DEXPAT_LIBRARY=../../sources/expat-2.6.4/install/ \
+    -DBUILD_STATIC_LIBS=ON \
+    -DGEANT4_BUILD_STORE_TRAJECTORY=OFF \
+    -DBUILD_SHARED_LIBS=OFF \
+    -DGEANT4_BUILD_MULTITHREADED=OFF \
+    -DGEANT4_BUILD_BUILTIN_BACKTRACE=OFF \
+    -DGEANT4_INSTALL_DATA=OFF \
+    ../../sources/geant4-v11.3.2
+
+RUN make -j${NUM_THREADS}
+RUN make install
+RUN ln -s /workspaces/cpp/geant4/datasets /workspaces/cpp/geant4/install/share/Geant4/data
+
+# Setup geant4 library (wasm)
+WORKDIR /workspaces/cpp/geant4
+RUN mkdir -p wasm/{build,install}
+WORKDIR /workspaces/cpp/geant4/wasm/build
+
+RUN source ../../../sources/emsdk-4.0.4/emsdk_env.sh && emcmake cmake \
+    -DCMAKE_INSTALL_PREFIX=../install \
+    -DGEANT4_USE_SYSTEM_EXPAT=ON \
+    -DEXPAT_INCLUDE_DIR=../../../sources/expat-2.6.4/wasm/install/include \
+    -DEXPAT_LIBRARY=../../../sources/expat-2.6.4/wasm/install/ \
+    -DBUILD_STATIC_LIBS=ON \
+    -DGEANT4_BUILD_STORE_TRAJECTORY=OFF \
+    -DBUILD_SHARED_LIBS=OFF \
+    -DGEANT4_BUILD_MULTITHREADED=OFF \
+    -DGEANT4_BUILD_BUILTIN_BACKTRACE=OFF \
+    -DGEANT4_INSTALL_DATA=OFF \
+    ../../../sources/geant4-v11.3.2
+
+RUN source ../../../sources/emsdk-4.0.4/emsdk_env.sh && emmake make -j${NUM_THREADS}
+RUN make install
+RUN ln -s /workspaces/cpp/geant4/datasets /workspaces/cpp/geant4/wasminstall/share/Geant4/data
