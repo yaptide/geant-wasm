@@ -16,5 +16,5 @@ if (DEFINED EMSCRIPTEN)
         -lembind")
         
 else()
-	add_library(geant4_wasm SHARED geant4.cpp)
+	add_library(geant4_wasm geant4.cpp)
 endif()

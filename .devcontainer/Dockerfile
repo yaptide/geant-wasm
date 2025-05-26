@@ -101,4 +101,4 @@ RUN source ../../../sources/emsdk-4.0.4/emsdk_env.sh && emcmake cmake \
 
 RUN source ../../../sources/emsdk-4.0.4/emsdk_env.sh && emmake make -j${NUM_THREADS}
 RUN make install
-RUN ln -s /workspaces/cpp/geant4/datasets /workspaces/cpp/geant4/wasminstall/share/Geant4/data
+RUN ln -s /workspaces/cpp/geant4/datasets /workspaces/cpp/geant4/wasm/install/share/Geant4/data
