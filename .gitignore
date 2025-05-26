@@ -1,0 +1,4 @@
+node_modules
+.vscode
+geant4_wasm.js
+build

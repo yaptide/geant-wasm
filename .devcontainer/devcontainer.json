@@ -1,0 +1,6 @@
+{
+    "name": "Geant4 WASM Devcontainer",
+    "build": {
+        "dockerfile": "Dockerfile"
+    }
+}
