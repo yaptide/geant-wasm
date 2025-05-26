@@ -27,8 +27,11 @@ async function load() {
         console.log('Result:', event.data.result);
         _worker.terminate();
         break;
+      case 'status':
+        console.log('Status:', event.data.status);
+        break;
       default:
-        console.error('Unknown message type:', event.data.type);
+        console.error('Unknown message type:', event.data.type, event.data);
     }
   };
 
