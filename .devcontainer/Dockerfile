@@ -4,6 +4,7 @@ ARG NUM_THREADS=8
 
 SHELL [ "/bin/bash", "-c" ]
 
+USER root
 RUN apt-get update && apt-get install -y autoconf libtool build-essential
 
 # Setup node.js
@@ -11,6 +12,7 @@ RUN curl --silent --location https://deb.nodesource.com/setup_22.x | bash -
 RUN apt-get install -y nodejs
 RUN npm -v
 
+USER vscode
 # Download and extract cpp sources
 WORKDIR /workspaces/cpp/sources/
 
