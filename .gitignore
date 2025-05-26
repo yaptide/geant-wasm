@@ -4,6 +4,8 @@ node_modules
 !.vscode/c_cpp_properties.json
 
 geant4_wasm.js
+geant4_wasm.data
+geant4_wasm.wasm
 build
 build_wasm
 
