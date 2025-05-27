@@ -21,14 +21,17 @@ async function load() {
   _worker.onmessage = (event) => {
     switch (event.data.type) {
       case 'init':
-        console.log('Worker initialized:', event.data);
+        console.log('Worker initialized:', event.data.data);
         break;
       case 'result':
         console.log('Result:', event.data.result);
         _worker.terminate();
         break;
+      case 'print':
+        console.log('Print:', event.data.data);
+        break;
       case 'status':
-        console.log('Status:', event.data.status);
+        console.log('Status:', event.data.data);
         break;
       default:
         console.error('Unknown message type:', event.data.type, event.data);

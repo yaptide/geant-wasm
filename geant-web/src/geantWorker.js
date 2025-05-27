@@ -65,14 +65,15 @@ var preModule = {
         preModule.setStatus(left ? 'Preparing... (' + (this.totalDependencies - left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
     },
     locateFile: function (path, prefix) {
+        console.warn("locateFile called with path: " + path + " and prefix: " + prefix);
         // if it's a mem init file, use a custom dir
-        if (path.endsWith(".data") || path.endsWith(".wasm")) return "./" + path;
+        if (path.endsWith(".wasm") || path.endsWith(".data")) return "/" + path;
         // otherwise, use the default, the prefix (JS file's dir) + the path
         return prefix + path;
         },
 };
 
-importScripts("./geant4_wasm.js");
+importScripts("/geant4_wasm.js");
 
 preModule.setStatus('Downloading...');
 var mod = GeantModule(preModule);
