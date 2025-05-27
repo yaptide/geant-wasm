@@ -13,6 +13,12 @@ RUN apt-get install -y nodejs
 RUN npm -v
 
 USER vscode
+# configure global npm repository
+WORKDIR /workspaces/
+RUN mkdir -p /workspaces/.npm-global/lib
+RUN npm config set prefix /workspaces/.npm-global
+ENV PATH="/workspaces/.npm-global/bin:${PATH}"
+
 # Download and extract cpp sources
 WORKDIR /workspaces/cpp/sources/
 
@@ -44,7 +50,7 @@ RUN wget -c https://cern.ch/geant4-data/datasets/G4URRPT.1.1.tar.gz -O - | tar -
 # Setup emscripten
 WORKDIR /workspaces/cpp/sources/emsdk-4.0.4
 RUN ./emsdk install 4.0.4
-RUN npm install -g typescript
+RUN source ~/.profile && npm install -g typescript
 RUN ./emsdk activate 4.0.4
 
 # Setup expat library (native)
