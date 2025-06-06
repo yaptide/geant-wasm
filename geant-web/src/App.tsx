@@ -9,6 +9,7 @@ function App() {
     <div className="App">
       <header className="App-header">
         <button onClick={load}>Load</button>
+        <button onClick={loadDeps}>LoadDeps</button>
         <button onClick={start}>Start</button>
       </header>
     </div>
@@ -16,7 +17,7 @@ function App() {
 }
 
 async function load() {
-  const _worker = new Worker(new URL('./geantWorker.js', import.meta.url));
+  const _worker = new Worker(new URL('./geantWorker.ts', import.meta.url));
 
   _worker.onmessage = (event) => {
     switch (event.data.type) {
@@ -39,6 +40,14 @@ async function load() {
   };
 
   worker = _worker;
+}
+
+async function loadDeps() {
+  if (!worker) {
+    console.error('Worker is not initialized. Please load the worker first.');
+    return;
+  }
+  worker.postMessage({ type: 'loadDeps' });
 }
 
 async function start() {

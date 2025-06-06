@@ -1,7 +1,5 @@
 #ifdef __EMSCRIPTEN__
-#include <emscripten/emscripten.h>
-#else
-#define EMSCRIPTEN_KEEPALIVE
+#include <emscripten/bind.h>
 #endif
 
 #include "geant4.hpp"
@@ -16,7 +14,7 @@
 
 #include "QBBC.hh"
 
-extern "C" EMSCRIPTEN_KEEPALIVE int Geant4_init() {
+int Geant4_init() {
     auto runManager = G4RunManagerFactory::CreateRunManager(G4RunManagerType::Default);
 
     runManager->SetUserInitialization(new B1::DetectorConstruction());
@@ -42,8 +40,16 @@ extern "C" EMSCRIPTEN_KEEPALIVE int Geant4_init() {
     return 0;
 }
 
-extern "C" EMSCRIPTEN_KEEPALIVE int Geant4_run() {
+int Geant4_run() {
     std::cout << " Hello run \n";
 
     return -2;
 }
+
+#ifdef __EMSCRIPTEN__
+EMSCRIPTEN_BINDINGS(my_module) {
+    emscripten::function("Geant4_init", &Geant4_init);
+    emscripten::function("Geant4_run", &Geant4_run);
+
+}
+#endif

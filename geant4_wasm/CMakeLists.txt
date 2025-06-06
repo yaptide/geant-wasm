@@ -20,22 +20,63 @@ if (DEFINED EMSCRIPTEN)
         target_include_directories(geant4_wasm PRIVATE include)
         target_link_libraries(geant4_wasm PRIVATE ${Geant4_LIBRARIES})
 
-        # target_link_options(geant4_wasm PRIVATE
-        #         --emit-tsd "geant4_wasm.d.ts"
-        # )
 	set_target_properties(geant4_wasm PROPERTIES 
-        LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s EXPORT_NAME='GeantModule' -s TOTAL_MEMORY=270MB \
+        LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s TOTAL_MEMORY=270MB  -s FORCE_FILESYSTEM \
         --use-preload-cache \
         --pre-js ./setup_env.js \
-        --preload-file /workspaces/cpp/geant4/datasets/G4EMLOW8.6.1@/data/G4EMLOW8.6.1 \
-        --preload-file /workspaces/cpp/geant4/datasets/PhotonEvaporation6.1@/data/PhotonEvaporation6.1 \
-        --preload-file /workspaces/cpp/geant4/datasets/G4NDL4.7.1@/data/G4NDL4.7.1 \
-        --preload-file /workspaces/cpp/geant4/datasets/G4SAIDDATA2.0@/data/G4SAIDDATA2.0 \
-        --preload-file /workspaces/cpp/geant4/datasets/G4ENSDFSTATE3.0@/data/G4ENSDFSTATE3.0 \
-        --preload-file /workspaces/cpp/geant4/datasets/G4ENSDFSTATE3.0@/data/G4ENSDFSTATE3.0 \
-        --preload-file /workspaces/cpp/geant4/datasets/G4PARTICLEXS4.1@/data/G4PARTICLEXS4.1 \
         -lembind")
-        
+
+        target_link_options(geant4_wasm PRIVATE
+                --emit-tsd "geant4_wasm.d.ts"
+        )
+
+        set(DATASETS_SOURCE_DIR "/workspaces/cpp/geant4/datasets")
+        set(DATASETS_LIST 
+                "G4EMLOW8.6.1"
+                "PhotonEvaporation6.1"
+                "G4NDL4.7.1"
+                "G4SAIDDATA2.0"
+                "G4ENSDFSTATE3.0"
+                "G4PARTICLEXS4.1"
+        )
+        set(DATASETS_TARGET_DIR "data")
+        set(JS_TARGET_DIR "js")
+
+        # set(EMSCRIPTEN_FILE_PACKAGER /workspaces/cpp/sources/emsdk-4.0.4/upstream/emscripten/tools/file_packager.py)
+        # find_package(Python REQUIRED)
+        # foreach(dataset ${DATASETS_LIST})
+        #         set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
+        #         set(DATASET_MAP_DIR "${DATASETS_TARGET_DIR}/${dataset}")
+        #         set(DATASET_TARGET "${DATASET_MAP_DIR}.data")
+        #         set(JS_TARGET "${JS_TARGET_DIR}/preload_${dataset}.js")
+        #         set(DATASET_FILE "${DATASET_SOURCE_DIR}@${DATASET_MAP_DIR}")
+        #         add_custom_command(
+        #                 TARGET geant4_wasm POST_BUILD
+        #                 COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/${DATASETS_TARGET_DIR}
+        #                 COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/${JS_TARGET_DIR}
+        #                 COMMAND ${Python_EXECUTABLE} ${EMSCRIPTEN_FILE_PACKAGER} ${PROJECT_BINARY_DIR}/${DATASET_TARGET}
+        #                                                 --preload ${DATASET_FILE}
+        #                                                 --js-output="${PROJECT_BINARY_DIR}/${JS_TARGET}" 
+        #                                                 --quiet 
+        #                                                 --use-preload-cache
+        #                                                 --export-name="preload_mod"
+        #                 COMMENT "Packaging dataset ${dataset} for Emscripten"
+        #         )
+        # endforeach(dataset ${DATASETS_LIST})
+        set(LAZY_GENERATOR "/workspaces/geant-wasm/fs_generator/generator.py")
+        find_package(Python REQUIRED)
+        foreach(dataset ${DATASETS_LIST})
+                set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
+                add_custom_command(
+                        TARGET geant4_wasm POST_BUILD
+                        COMMAND ${Python_EXECUTABLE} ${LAZY_GENERATOR} 
+                                --input "${DATASET_SOURCE_DIR}"
+                                --url "/geant4_wasm/data/${dataset}"
+                                --output "${PROJECT_BINARY_DIR}/lazy_files/load_${dataset}.ts"
+                                --vpath "/data/${dataset}"
+                        COMMENT "Packaging dataset ${dataset} for Emscripten"
+                )
+        endforeach(dataset ${DATASETS_LIST})
 else()
         set(EXPAT_INCLUDE_DIR "/workspaces/cpp/sources/expat-2.6.4/install/include")
         set(EXPAT_LIBRARY "/workspaces/cpp/sources/expat-2.6.4/install/lib/libexpat.so")

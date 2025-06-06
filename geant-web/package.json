@@ -27,6 +27,13 @@
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "ignorePatterns": ["*.js"],
+    "overrides": [
+      {
+        "files": ["*.js"],
+        "rules": {}
+      }
     ]
   },
   "browserslist": {
