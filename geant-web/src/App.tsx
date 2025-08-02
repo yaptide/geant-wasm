@@ -17,7 +17,7 @@ function App() {
 }
 
 async function load() {
-  const _worker = new Worker(new URL('./geantWorker.ts', import.meta.url));
+  const _worker = new Worker(new URL('./geantWorker.worker.ts', import.meta.url));
 
   _worker.onmessage = (event) => {
     switch (event.data.type) {
@@ -26,7 +26,7 @@ async function load() {
         break;
       case 'result':
         console.log('Result:', event.data.result);
-        _worker.terminate();
+        // _worker.terminate();
         break;
       case 'print':
         console.log('Print:', event.data.data);

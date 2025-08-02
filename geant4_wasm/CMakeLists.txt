@@ -21,7 +21,7 @@ if (DEFINED EMSCRIPTEN)
         target_link_libraries(geant4_wasm PRIVATE ${Geant4_LIBRARIES})
 
 	set_target_properties(geant4_wasm PROPERTIES 
-        LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s TOTAL_MEMORY=270MB  -s FORCE_FILESYSTEM \
+        LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s EXPORT_ES6=1 -s EXPORT_NAME=createWasmModule -s TOTAL_MEMORY=270MB  -s FORCE_FILESYSTEM  \
         --use-preload-cache \
         --pre-js ./setup_env.js \
         -lembind")
@@ -42,41 +42,42 @@ if (DEFINED EMSCRIPTEN)
         set(DATASETS_TARGET_DIR "data")
         set(JS_TARGET_DIR "js")
 
-        # set(EMSCRIPTEN_FILE_PACKAGER /workspaces/cpp/sources/emsdk-4.0.4/upstream/emscripten/tools/file_packager.py)
-        # find_package(Python REQUIRED)
-        # foreach(dataset ${DATASETS_LIST})
-        #         set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
-        #         set(DATASET_MAP_DIR "${DATASETS_TARGET_DIR}/${dataset}")
-        #         set(DATASET_TARGET "${DATASET_MAP_DIR}.data")
-        #         set(JS_TARGET "${JS_TARGET_DIR}/preload_${dataset}.js")
-        #         set(DATASET_FILE "${DATASET_SOURCE_DIR}@${DATASET_MAP_DIR}")
-        #         add_custom_command(
-        #                 TARGET geant4_wasm POST_BUILD
-        #                 COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/${DATASETS_TARGET_DIR}
-        #                 COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/${JS_TARGET_DIR}
-        #                 COMMAND ${Python_EXECUTABLE} ${EMSCRIPTEN_FILE_PACKAGER} ${PROJECT_BINARY_DIR}/${DATASET_TARGET}
-        #                                                 --preload ${DATASET_FILE}
-        #                                                 --js-output="${PROJECT_BINARY_DIR}/${JS_TARGET}" 
-        #                                                 --quiet 
-        #                                                 --use-preload-cache
-        #                                                 --export-name="preload_mod"
-        #                 COMMENT "Packaging dataset ${dataset} for Emscripten"
-        #         )
-        # endforeach(dataset ${DATASETS_LIST})
-        set(LAZY_GENERATOR "/workspaces/geant-wasm/fs_generator/generator.py")
+        set(EMSCRIPTEN_FILE_PACKAGER /workspaces/cpp/sources/emsdk-4.0.4/upstream/emscripten/tools/file_packager.py)
         find_package(Python REQUIRED)
         foreach(dataset ${DATASETS_LIST})
                 set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
+                set(DATASET_MAP_DIR "${DATASETS_TARGET_DIR}/${dataset}")
+                set(DATASET_TARGET "${DATASET_MAP_DIR}.data")
+                set(JS_TARGET "${JS_TARGET_DIR}/preload_${dataset}.js")
+                set(DATASET_FILE "${DATASET_SOURCE_DIR}@${DATASET_MAP_DIR}")
                 add_custom_command(
                         TARGET geant4_wasm POST_BUILD
-                        COMMAND ${Python_EXECUTABLE} ${LAZY_GENERATOR} 
-                                --input "${DATASET_SOURCE_DIR}"
-                                --url "/geant4_wasm/data/${dataset}"
-                                --output "${PROJECT_BINARY_DIR}/lazy_files/load_${dataset}.ts"
-                                --vpath "/data/${dataset}"
+                        COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/${DATASETS_TARGET_DIR}
+                        COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_BINARY_DIR}/${JS_TARGET_DIR}
+                        COMMAND ${Python_EXECUTABLE} ${EMSCRIPTEN_FILE_PACKAGER} ${PROJECT_BINARY_DIR}/${DATASET_TARGET}
+                                                        --preload ${DATASET_FILE}
+                                                        --js-output="${PROJECT_BINARY_DIR}/${JS_TARGET}" 
+                                                        --quiet 
+                                                        --use-preload-cache
+                                                        --modularize
                         COMMENT "Packaging dataset ${dataset} for Emscripten"
                 )
         endforeach(dataset ${DATASETS_LIST})
+        
+        # set(LAZY_GENERATOR "/workspaces/geant-wasm/fs_generator/generator.py")
+        # find_package(Python REQUIRED)
+        # foreach(dataset ${DATASETS_LIST})
+        #         set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
+        #         add_custom_command(
+        #                 TARGET geant4_wasm POST_BUILD
+        #                 COMMAND ${Python_EXECUTABLE} ${LAZY_GENERATOR} 
+        #                         --input "${DATASET_SOURCE_DIR}"
+        #                         --url "/geant4_wasm/data/${dataset}"
+        #                         --output "${PROJECT_BINARY_DIR}/lazy_files/load_${dataset}.ts"
+        #                         --vpath "/data/${dataset}"
+        #                 COMMENT "Packaging dataset ${dataset} for Emscripten"
+        #         )
+        # endforeach(dataset ${DATASETS_LIST})
 else()
         set(EXPAT_INCLUDE_DIR "/workspaces/cpp/sources/expat-2.6.4/install/include")
         set(EXPAT_LIBRARY "/workspaces/cpp/sources/expat-2.6.4/install/lib/libexpat.so")

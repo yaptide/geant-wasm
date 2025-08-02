@@ -35,6 +35,7 @@ int Geant4_init() {
     runManager->BeamOn(numberOfEvent);
 
     // job termination
+    // delete physicsList;
     delete runManager;
 
     return 0;

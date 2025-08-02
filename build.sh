@@ -5,17 +5,17 @@ emcmake cmake -S geant4_wasm -B build_wasm
 emmake make -C build_wasm -j8
 
 mkdir -p geant-web/src/geant4_wasm/
-mkdir -p geant-web/src/geant4_wasm/lazy_files
-# mkdir -p geant-web/src/geant4_wasm/preload
+# mkdir -p geant-web/src/geant4_wasm/lazy_files
+mkdir -p geant-web/src/geant4_wasm/preload
 mkdir -p geant-web/public/geant4_wasm
 mkdir -p geant-web/public/geant4_wasm/data
 
 cp build_wasm/geant4_wasm.js geant-web/src/geant4_wasm/geant4_wasm.js
 cp build_wasm/geant4_wasm.d.ts geant-web/src/geant4_wasm/geant4_wasm.d.ts
-# cp -a build_wasm/js/. geant-web/src/geant4_wasm/preload/
+cp -a build_wasm/js/. geant-web/src/geant4_wasm/preload/
 
 cp build_wasm/geant4_wasm.wasm geant-web/public/geant4_wasm/geant4_wasm.wasm
-# cp -a build_wasm/data/. geant-web/public/geant4_wasm/data/
+cp -a build_wasm/data/. geant-web/public/geant4_wasm/data/
 
-cp -au build_wasm/lazy_files/. geant-web/src/geant4_wasm/lazy_files/
-cp -au /workspaces/cpp/geant4/datasets/. /workspaces/geant-wasm/geant-web/public/geant4_wasm/data/
+# cp -au build_wasm/lazy_files/. geant-web/src/geant4_wasm/lazy_files/
+# cp -au /workspaces/cpp/geant4/datasets/. /workspaces/geant-wasm/geant-web/public/geant4_wasm/data/
