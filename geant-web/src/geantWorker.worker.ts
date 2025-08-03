@@ -1,10 +1,4 @@
 import MainModule from './geant4_wasm/geant4_wasm'
-// import { initializeLazyFiles as initLazyG4EMLOW } from './geant4_wasm/lazy_files/load_G4EMLOW8.6.1';
-// import { initializeLazyFiles as initLazyG4ENSDFSTATE } from './geant4_wasm/lazy_files/load_G4ENSDFSTATE3.0';
-// import { initializeLazyFiles as initLazyG4NDL } from './geant4_wasm/lazy_files/load_G4NDL4.7.1';
-// import { initializeLazyFiles as initLazyG4PARTICLEXS } from './geant4_wasm/lazy_files/load_G4PARTICLEXS4.1';
-// import { initializeLazyFiles as initLazyG4SAIDDATA } from './geant4_wasm/lazy_files/load_G4SAIDDATA2.0';
-// import { initializeLazyFiles as initLazyPhotoEvaporation } from './geant4_wasm/lazy_files/load_PhotonEvaporation6.1';
 
 import  { default as initG4EMLOW }  from './geant4_wasm/preload/preload_G4EMLOW8.6.1';
 import  { default as initG4ENSDFSTATE }  from './geant4_wasm/preload/preload_G4ENSDFSTATE3.0';
@@ -81,9 +75,9 @@ mod.then((module) => {
 
 ctx.onmessage = async (event: MessageEvent) => {
      switch (event.data.type) {
-        case "loadDeps":
+        case "loadDepsData": {
             const res = await mod.then(async (module) => {
-                // module.FS_createPath('/', 'data', true, true);
+                
                 console.log("Initializing lazy files...");
                 try {
                     initG4ENSDFSTATE(module);
@@ -92,31 +86,54 @@ ctx.onmessage = async (event: MessageEvent) => {
                     initG4PARTICLEXS(module);
                     initG4SAIDDATA(module);
                     initPhotoEvaporation(module);
-
-
-                    // module.FS_createPath('/data', 'G4EMLOW8.6.1', true, true);
-                    // initLazyG4EMLOW(module.FS_createLazyFile, module.FS_createPath);
-
-                    // module.FS_createPath('/data', 'G4ENSDFSTATE3.0', true, true);
-                    // initLazyG4ENSDFSTATE(module.FS_createLazyFile, module.FS_createPath);
-
-                    // module.FS_createPath('/data', 'G4NDL4.7.1', true, true);
-                    // initLazyG4NDL(module.FS_createLazyFile, module.FS_createPath);
-
-                    // module.FS_createPath('/data', 'G4PARTICLEXS4.1', true, true);
-                    // initLazyG4PARTICLEXS(module.FS_createLazyFile, module.FS_createPath);
-
-                    // module.FS_createPath('/data', 'G4SAIDDATA2.0', true, true);
-                    // initLazyG4SAIDDATA(module.FS_createLazyFile, module.FS_createPath);
-                    
-                    // module.FS_createPath('/data', 'PhotonEvaporation6.1', true, true);
-                    // initLazyPhotoEvaporation(module.FS_createLazyFile, module.FS_createPath);
                 } catch (error: unknown) {
                     console.error("Error initializing lazy files:", (error as Error).message);
                 }
                 console.log("Lazy files initialized.");
-            })
+            });
         break;
+        }
+        case "loadDepsLazy": {
+            const res = await mod.then(async (module) => {
+                module.FS_createPath('/', 'data', true, true);
+                module.FS_createPath('/data', 'G4EMLOW8.6.1', true, true);
+                module.FS_createPath('/data', 'G4ENSDFSTATE3.0', true, true);
+                module.FS_createPath('/data', 'G4NDL4.7.1', true, true);
+                module.FS_createPath('/data', 'G4PARTICLEXS4.1', true, true);
+                module.FS_createPath('/data', 'G4SAIDDATA2.0', true, true);
+                module.FS_createPath('/data', 'PhotonEvaporation6.1', true, true);
+
+                const jsonFiles = [
+                    "/geant4_wasm/lazy_files_jsons/load_G4EMLOW8.6.1.json",
+                    "/geant4_wasm/lazy_files_jsons/load_G4ENSDFSTATE3.0.json",
+                    "/geant4_wasm/lazy_files_jsons/load_G4NDL4.7.1.json",
+                    "/geant4_wasm/lazy_files_jsons/load_G4PARTICLEXS4.1.json",
+                    "/geant4_wasm/lazy_files_jsons/load_G4SAIDDATA2.0.json",
+                    "/geant4_wasm/lazy_files_jsons/load_PhotonEvaporation6.1.json"
+                ];
+
+                for (const jsonFile of jsonFiles) {
+                    await fetch(jsonFile)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error("HTTP error " + response.status);
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            for (const file of data) {
+                                if (file.type === 'file') {
+                                    module.FS_createLazyFile(file.parent, file.name, file.url, true, true);
+                                } else if (file.type === 'path') {
+                                    module.FS_createPath(file.parent, file.name, true, true);
+                                }
+                            }
+                        });
+                    console.log(`Loaded lazy files from ${jsonFile}`);
+                }
+            });
+        break;
+        }
         case "runSimulation":
             try {
                 console.log("Running simulation...");

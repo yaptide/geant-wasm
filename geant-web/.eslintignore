@@ -1,1 +1,2 @@
-*.js
+src/geant4_wasm/*.js
+src/geant4_wasm/preload/*.js

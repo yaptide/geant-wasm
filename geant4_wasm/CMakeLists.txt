@@ -71,21 +71,21 @@ if (DEFINED EMSCRIPTEN)
                         COMMENT "Packaging dataset ${dataset} for Emscripten"
                 )
         endforeach(dataset ${DATASETS_LIST})
-        
-        # set(LAZY_GENERATOR "/workspaces/geant-wasm/fs_generator/generator.py")
-        # find_package(Python REQUIRED)
-        # foreach(dataset ${DATASETS_LIST})
-        #         set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
-        #         add_custom_command(
-        #                 TARGET geant4_wasm POST_BUILD
-        #                 COMMAND ${Python_EXECUTABLE} ${LAZY_GENERATOR} 
-        #                         --input "${DATASET_SOURCE_DIR}"
-        #                         --url "/geant4_wasm/data/${dataset}"
-        #                         --output "${PROJECT_BINARY_DIR}/lazy_files/load_${dataset}.ts"
-        #                         --vpath "/data/${dataset}"
-        #                 COMMENT "Packaging dataset ${dataset} for Emscripten"
-        #         )
-        # endforeach(dataset ${DATASETS_LIST})
+
+        set(LAZY_GENERATOR "/workspaces/geant-wasm/emscripten_utils/lazy_json_generator.py")
+        find_package(Python REQUIRED)
+        foreach(dataset ${DATASETS_LIST})
+                set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
+                add_custom_command(
+                        TARGET geant4_wasm POST_BUILD
+                        COMMAND ${Python_EXECUTABLE} ${LAZY_GENERATOR} 
+                                --input "${DATASET_SOURCE_DIR}"
+                                --url "/geant4_wasm/data/${dataset}"
+                                --output "${PROJECT_BINARY_DIR}/lazy_files/load_${dataset}.json"
+                                --vpath "/data/${dataset}"
+                        COMMENT "Packaging dataset ${dataset} for Emscripten"
+                )
+        endforeach(dataset ${DATASETS_LIST})
 else()
         set(EXPAT_INCLUDE_DIR "/workspaces/cpp/sources/expat-2.6.4/install/include")
         set(EXPAT_LIBRARY "/workspaces/cpp/sources/expat-2.6.4/install/lib/libexpat.so")

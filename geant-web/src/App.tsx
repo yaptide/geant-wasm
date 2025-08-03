@@ -10,6 +10,7 @@ function App() {
       <header className="App-header">
         <button onClick={load}>Load</button>
         <button onClick={loadDeps}>LoadDeps</button>
+        <button onClick={loadDepsLazy}>LoadDepsLazy</button>
         <button onClick={start}>Start</button>
         <button onClick={gdml}>Run GDML</button>
       </header>
@@ -54,7 +55,16 @@ async function loadDeps() {
     console.error('Worker is not initialized. Please load the worker first.');
     return;
   }
-  worker.postMessage({ type: 'loadDeps' });
+  worker.postMessage({ type: 'loadDepsData' });
+}
+
+
+async function loadDepsLazy() {
+  if (!worker) {
+    console.error('Worker is not initialized. Please load the worker first.');
+    return;
+  }
+  worker.postMessage({ type: 'loadDepsLazy' });
 }
 
 async function start() {
