@@ -34,6 +34,7 @@ public:
 };
 
 int Geant4_init();
+int Geant4_GDML();
 int Geant4_run();
 
 #ifdef __EMSCRIPTEN__

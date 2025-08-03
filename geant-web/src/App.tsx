@@ -11,6 +11,7 @@ function App() {
         <button onClick={load}>Load</button>
         <button onClick={loadDeps}>LoadDeps</button>
         <button onClick={start}>Start</button>
+        <button onClick={gdml}>Run GDML</button>
       </header>
     </div>
   );
@@ -34,6 +35,12 @@ async function load() {
       case 'status':
         console.log('Status:', event.data.data);
         break;
+      case 'error':
+        console.error('Error:', event.data.message);
+        if (event.data.error) {
+          console.error('Error details:', event.data.error);
+        }
+        break;
       default:
         console.error('Unknown message type:', event.data.type, event.data);
     }
@@ -56,6 +63,14 @@ async function start() {
     return;
   }
   worker.postMessage({ type: 'runSimulation' });
+}
+
+async function gdml() {
+  if (!worker) {
+    console.error('Worker is not initialized. Please load the worker first.');
+    return;
+  }
+  worker.postMessage({ type: 'runGDML' });
 }
 
 export default App;

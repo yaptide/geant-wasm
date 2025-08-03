@@ -3,5 +3,5 @@
 #include <geant4.hpp>
 
 int main() {
-    std::cout << Geant4_init() << std::endl;
+    std::cout << Geant4_GDML() << std::endl;
 }

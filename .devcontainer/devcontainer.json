@@ -16,5 +16,6 @@
                 "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
             }
         }
-    }
+    },
+    "postCreateCommand": "cp -f /workspaces/geant-wasm/emscripten_utils/file_packager.py /workspaces/cpp/sources/emsdk-4.0.4/upstream/emscripten/tools/file_packager.py"
 }

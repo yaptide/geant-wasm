@@ -10,6 +10,8 @@ file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
 if (DEFINED EMSCRIPTEN)
         set(EXPAT_INCLUDE_DIR "/workspaces/cpp/sources/expat-2.6.4/wasm/install/include")
         set(EXPAT_LIBRARY "/workspaces/cpp/sources/expat-2.6.4/wasm/install/lib/libexpat.a")
+        set(XercesC_INCLUDE_DIR "/workspaces/cpp/sources/xerces-c-3.3.0/wasm/install/include")
+        set(XercesC_LIBRARY "/workspaces/cpp/sources/xerces-c-3.3.0/wasm/install/lib/libxerces-c-3.3.a")
         set(Geant4_DIR "/workspaces/cpp/geant4/wasm/install/lib/cmake/Geant4")
         set(PTL_DIR "/workspaces/cpp/geant4/wasm/install/lib/cmake/Geant4/PTL")
 
@@ -20,11 +22,17 @@ if (DEFINED EMSCRIPTEN)
         target_include_directories(geant4_wasm PRIVATE include)
         target_link_libraries(geant4_wasm PRIVATE ${Geant4_LIBRARIES})
 
-	set_target_properties(geant4_wasm PROPERTIES 
-        LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s EXPORT_ES6=1 -s EXPORT_NAME=createWasmModule -s TOTAL_MEMORY=270MB  -s FORCE_FILESYSTEM  \
-        --use-preload-cache \
-        --pre-js ./setup_env.js \
-        -lembind")
+        set_target_properties(geant4_wasm PROPERTIES LINK_FLAGS 
+                        "-s WASM=1 \
+                         -s MODULARIZE=1 \
+                         -s EXPORT_ES6=1 \
+                         -s EXPORT_NAME=createWasmModule \
+                         -s TOTAL_MEMORY=270MB \
+                         -s FORCE_FILESYSTEM  \
+                         -s EXPORTED_RUNTIME_METHODS='[\"FS\"]' \
+                         --use-preload-cache \
+                         --pre-js ./setup_env.js \
+                         -lembind")
 
         target_link_options(geant4_wasm PRIVATE
                 --emit-tsd "geant4_wasm.d.ts"
@@ -81,6 +89,8 @@ if (DEFINED EMSCRIPTEN)
 else()
         set(EXPAT_INCLUDE_DIR "/workspaces/cpp/sources/expat-2.6.4/install/include")
         set(EXPAT_LIBRARY "/workspaces/cpp/sources/expat-2.6.4/install/lib/libexpat.so")
+        set(XercesC_INCLUDE_DIR "/workspaces/cpp/sources/xerces-c-3.3.0/install/include")
+        set(XercesC_LIBRARY "/workspaces/cpp/sources/xerces-c-3.3.0/install/lib/libxerces-c.so")
 
         find_package(Geant4 PATHS "/workspaces/cpp/geant4/install" REQUIRED ui_all)
 

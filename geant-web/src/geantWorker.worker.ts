@@ -137,6 +137,152 @@ ctx.onmessage = async (event: MessageEvent) => {
                 });
             }
             break;
+        case "runGDML":
+            try {
+                console.log("Running GDML simulation...");
+                const gdmlResult = await mod.then((module) => {
+                    module.FS.createFile("/", "geom.gdml", null, true, true);
+                    module.FS.createFile("/", "init.mac", null, true, true);
+
+                    module.FS.writeFile('geom.gdml',
+`<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<gdml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://cern.ch/service-spi/app/releases/GDML/schema/gdml.xsd">
+
+  <define/>
+
+  <materials>
+    <material name="BlackHole" state="solid">
+      <T unit="K" value="293.15"/>
+      <MEE unit="eV" value="823"/>
+      <D unit="g/cm3" value="1e+8"/>
+      <fraction n="1" ref="G4_Pb"/>
+    </material>
+  </materials>
+
+  <solids>
+    <tube aunit="deg" deltaphi="360" lunit="mm" name="solidWater" rmax="50" rmin="0" startphi="0" z="200"/>
+    <tube aunit="deg" deltaphi="360" lunit="mm" name="solidVacuum" rmax="55" rmin="0" startphi="0" z="220"/>
+    <tube aunit="deg" deltaphi="360" lunit="mm" name="solidWorld" rmax="60" rmin="0" startphi="0" z="240"/>
+  </solids>
+
+  <structure>
+    <volume name="logicWater">
+      <materialref ref="G4_WATER"/>
+      <solidref ref="solidWater"/>
+    </volume>
+    <volume name="logicVacuum">
+      <materialref ref="G4_Galactic"/>
+      <solidref ref="solidVacuum"/>
+      <physvol copynumber="1" name="physWater">
+        <volumeref ref="logicWater"/>
+        <position name="physWater_pos" unit="mm" x="0" y="0" z="-5"/>
+      </physvol>
+    </volume>
+    <volume name="logicWorld">
+      <materialref ref="BlackHole"/>
+      <solidref ref="solidWorld"/>
+      <physvol copynumber="1" name="physVacuum">
+        <volumeref ref="logicVacuum"/>
+      </physvol>
+    </volume>
+  </structure>
+
+  <setup name="Default" version="1.0">
+    <world ref="logicWorld"/>
+  </setup>
+
+</gdml>
+`
+                    );
+
+                    module.FS.writeFile('init.mac',
+`/run/initialize
+
+##########################################
+####### Particle Source definition #######
+##########################################
+
+/gps/verbose 0
+/gps/particle proton
+/gps/position 0 0 -10.5 cm
+
+/gps/pos/type Beam
+/gps/direction 0 0 1
+
+/gps/ene/type Gauss
+/gps/ene/mono 150 MeV
+/gps/ene/sigma 1.5 MeV
+/gps/ene/max 1000 MeV
+
+##########################################
+################ Scoring #################
+##########################################
+
+/score/create/cylinderMesh CylZ_Mesh
+/score/mesh/cylinderSize 5 10 cm
+/score/mesh/nBin 1 400 1
+/score/quantity/energyDeposit eDep
+/score/filter/particle protonFilter proton
+/score/quantity/cellFlux fluence
+/score/filter/particle protonFilter proton
+/score/close
+
+/score/create/boxMesh YZ_Mesh
+/score/mesh/boxSize 0.5 4. 10. cm
+/score/mesh/nBin 1 80 400
+/score/quantity/energyDeposit eDep
+/score/filter/particle protonFilter proton
+/score/quantity/cellFlux fluence
+/score/filter/particle protonFilter proton
+/score/close
+
+/score/create/probe Pr 2. cm
+/score/probe/locate 0. 0. -5. cm
+/score/quantity/cellFlux fluxdiff
+/score/filter/particle protonFilter proton
+/score/close
+
+/analysis/h1/create fluxdiff Pr_differential 100 0. 200. MeV
+
+/score/fill1D 0 Pr fluxdiff
+
+##########################################
+################## Run ###################
+##########################################
+
+/run/beamOn 10000
+
+##########################################
+############ Collect results #############
+##########################################
+
+/score/dumpQuantityToFile CylZ_Mesh eDep cylz_edep.txt
+/score/dumpQuantityToFile CylZ_Mesh fluence cylz_fluence.txt
+/score/dumpQuantityToFile YZ_Mesh eDep yz_edep.txt
+/score/dumpQuantityToFile YZ_Mesh fluence yz_fluence.txt
+/score/dumpQuantityToFile Pr fluxdiff diff.txt
+`
+                    );
+                    return module.Geant4_GDML();
+                });
+
+                const result_data = await mod.then((module) => {
+                    return module.FS.readFile("cylz_fluence.txt", { encoding: "utf8" });
+                });
+
+                console.log("GDML result:", result_data);
+                ctx.postMessage({
+                    type: "gdmlResult",
+                    result: gdmlResult
+                });
+            } catch (error: unknown) {
+                ctx.postMessage({
+                    type: "error",
+                    message: (error as Error).message,
+                    error: error
+                });
+            }
+            break;
         default:
             console.warn("Unknown message type:", event.data.type);
     }
