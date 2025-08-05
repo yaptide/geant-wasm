@@ -17,6 +17,15 @@ var preModule = {
         console.log("onRuntimeInitialized");
         postMessage({ type: 'init', data: "onRuntimeInitialized" });
     },
+    printErr: (function () {
+        return function (text: any) {
+            if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+
+            if (!text.includes('dependency')) {
+                console.error(text);
+            }
+        };
+    })(),
     print: (function () {
 
         return function (text: any) {

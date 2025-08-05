@@ -27,7 +27,8 @@ if (DEFINED EMSCRIPTEN)
                          -s MODULARIZE=1 \
                          -s EXPORT_ES6=1 \
                          -s EXPORT_NAME=createWasmModule \
-                         -s TOTAL_MEMORY=270MB \
+                         -s TOTAL_MEMORY=512MB \
+                         -s ENVIRONMENT='worker' \
                          -s FORCE_FILESYSTEM  \
                          -s EXPORTED_RUNTIME_METHODS='[\"FS\"]' \
                          --use-preload-cache \
@@ -68,6 +69,7 @@ if (DEFINED EMSCRIPTEN)
                                                         --quiet 
                                                         --use-preload-cache
                                                         --modularize
+                                                        --no-node
                         COMMENT "Packaging dataset ${dataset} for Emscripten"
                 )
         endforeach(dataset ${DATASETS_LIST})
