@@ -1,4 +1,4 @@
-import MainModule from './geant4_wasm/geant4_wasm'
+import createMainModule from './geant4_wasm/geant4_wasm'
 
 import  { default as initG4EMLOW }  from './geant4_wasm/preload/preload_G4EMLOW8.6.1';
 import  { default as initG4ENSDFSTATE }  from './geant4_wasm/preload/preload_G4ENSDFSTATE3.0';
@@ -69,7 +69,7 @@ var preModule = {
         },
 };
 
-var mod = MainModule(preModule);
+var mod = createMainModule(preModule);
 mod.then((module) => {
     const tClass = new module.TestClass(1, 2);
 
