@@ -8,4 +8,4 @@ geant4_wasm.data
 geant4_wasm.wasm
 build
 build_wasm
-
+test_example

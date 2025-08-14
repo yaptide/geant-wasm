@@ -19,15 +19,7 @@ RUN mkdir -p /workspaces/.npm-global/lib
 RUN npm config set prefix /workspaces/.npm-global
 ENV PATH="/workspaces/.npm-global/bin:${PATH}"
 
-FROM base AS download
-# Download and extract cpp sources
-WORKDIR /workspaces/cpp/sources/
-
-RUN wget -c https://github.com/emscripten-core/emsdk/archive/refs/tags/4.0.4.tar.gz -O - | tar -xz
-RUN wget -c https://github.com/libexpat/libexpat/releases/download/R_2_6_4/expat-2.6.4.tar.gz -O - | tar -xz
-RUN wget -c https://dlcdn.apache.org/xerces/c/3/sources/xerces-c-3.3.0.tar.gz -O - | tar -xz
-RUN wget -c https://gitlab.cern.ch/geant4/geant4/-/archive/v11.3.2/geant4-v11.3.2.tar.gz -O - | tar -xz
-
+FROM base AS download_geant4_datasets
 # download geant4 datasets
 WORKDIR /workspaces/cpp/geant4
 RUN mkdir datasets
@@ -49,7 +41,16 @@ RUN wget -c https://cern.ch/geant4-data/datasets/G4TENDL.1.4.tar.gz -O - | tar -
 RUN wget -c https://cern.ch/geant4-data/datasets/G4NUDEXLIB.1.0.tar.gz -O - | tar -xz
 RUN wget -c https://cern.ch/geant4-data/datasets/G4URRPT.1.1.tar.gz -O - | tar -xz
 
-FROM download AS build_native_deps
+FROM download_geant4_datasets AS download_tools
+# Download and extract cpp sources
+WORKDIR /workspaces/cpp/sources/
+
+RUN wget -c https://github.com/emscripten-core/emsdk/archive/refs/tags/4.0.12.tar.gz -O - | tar -xz
+RUN wget -c https://github.com/libexpat/libexpat/releases/download/R_2_6_4/expat-2.6.4.tar.gz -O - | tar -xz
+RUN wget -c https://dlcdn.apache.org/xerces/c/3/sources/xerces-c-3.3.0.tar.gz -O - | tar -xz
+RUN wget -c https://gitlab.cern.ch/geant4/geant4/-/archive/v11.3.2/geant4-v11.3.2.tar.gz -O - | tar -xz
+
+FROM download_tools AS build_native_deps
 
 # Setup xerces-c library (native)
 WORKDIR /workspaces/cpp/sources/xerces-c-3.3.0
