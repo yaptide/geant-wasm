@@ -17,5 +17,5 @@
             }
         }
     },
-    "postCreateCommand": "cp -f /workspaces/geant-wasm/emscripten_utils/file_packager.py /workspaces/cpp/sources/emsdk-4.0.4/upstream/emscripten/tools/file_packager.py"
+    "postCreateCommand": "cp -f /workspaces/geant-wasm/emscripten_utils/file_packager.py ${EMSDK_PATH}/upstream/emscripten/tools/file_packager.py"
 }
