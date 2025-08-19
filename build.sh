@@ -1,4 +1,4 @@
-source /workspaces/cpp/sources/emsdk-4.0.4/emsdk_env.sh
+source $EMSDK_PATH/emsdk_env.sh
 
 emcmake cmake -S geant4_wasm -B build_wasm
 
@@ -12,10 +12,11 @@ mkdir -p geant-web/public/geant4_wasm/lazy_files_jsons
 
 cp build_wasm/geant4_wasm.js geant-web/src/geant4_wasm/geant4_wasm.js
 cp build_wasm/geant4_wasm.d.ts geant-web/src/geant4_wasm/geant4_wasm.d.ts
-cp -a build_wasm/js/. geant-web/src/geant4_wasm/preload/
+cp -a build_wasm/js/*.js geant-web/src/geant4_wasm/preload/
 
 cp build_wasm/geant4_wasm.wasm geant-web/public/geant4_wasm/geant4_wasm.wasm
 cp -a build_wasm/data/. geant-web/public/geant4_wasm/data/
+cp -a build_wasm/js/*.metadata geant-web/public/geant4_wasm/data/
 
 cp -au build_wasm/lazy_files/. geant-web/public/geant4_wasm/lazy_files_jsons/
 cp -au /workspaces/cpp/geant4/datasets/. /workspaces/geant-wasm/geant-web/public/geant4_wasm/data/

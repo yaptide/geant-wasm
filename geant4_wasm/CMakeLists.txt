@@ -51,7 +51,7 @@ if (DEFINED EMSCRIPTEN)
         set(DATASETS_TARGET_DIR "data")
         set(JS_TARGET_DIR "js")
 
-        set(EMSCRIPTEN_FILE_PACKAGER /workspaces/cpp/sources/emsdk-4.0.4/upstream/emscripten/tools/file_packager.py)
+        set(EMSCRIPTEN_FILE_PACKAGER "$ENV{EMSDK}/upstream/emscripten/tools/file_packager.py")
         find_package(Python REQUIRED)
         foreach(dataset ${DATASETS_LIST})
                 set(DATASET_SOURCE_DIR "${DATASETS_SOURCE_DIR}/${dataset}")
@@ -68,8 +68,9 @@ if (DEFINED EMSCRIPTEN)
                                                         --js-output="${PROJECT_BINARY_DIR}/${JS_TARGET}" 
                                                         --quiet 
                                                         --use-preload-cache
-                                                        --modularize
+                                                        --export-es6
                                                         --no-node
+                                                        --separate-metadata
                         COMMENT "Packaging dataset ${dataset} for Emscripten"
                 )
         endforeach(dataset ${DATASETS_LIST})

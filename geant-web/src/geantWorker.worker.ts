@@ -56,12 +56,10 @@ var preModule = {
         preModule.setStatus(left ? 'Preparing... (' + (this.totalDependencies - left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
     },
     locateFile: function (path: any, prefix: any) {
-        console.warn("locateFile called with path: " + path + " and prefix: " + prefix);
         // if it's a mem init file, use a custom dir
         if (path.endsWith(".wasm")) return "/geant4_wasm/" + path;
-        if (path.endsWith(".data")) {
+        if (path.endsWith(".data") || path.endsWith(".metadata")) {
             var endpath = "/geant4_wasm/data/" + path
-            console.log("locateFile: returning endpath: " + endpath);
             return endpath; 
         }
         // otherwise, use the default, the prefix (JS file's dir) + the path
@@ -89,12 +87,12 @@ ctx.onmessage = async (event: MessageEvent) => {
                 
                 console.log("Initializing lazy files...");
                 try {
-                    initG4ENSDFSTATE(module);
-                    initG4EMLOW(module);
-                    initG4NDL(module);
-                    initG4PARTICLEXS(module);
-                    initG4SAIDDATA(module);
-                    initPhotoEvaporation(module);
+                    await initG4ENSDFSTATE(module);
+                    await initG4EMLOW(module);
+                    await initG4NDL(module);
+                    await initG4PARTICLEXS(module);
+                    await initG4SAIDDATA(module);
+                    await initPhotoEvaporation(module);
                 } catch (error: unknown) {
                     console.error("Error initializing lazy files:", (error as Error).message);
                 }
