@@ -53,7 +53,7 @@ FROM download_geant4_datasets AS download_tools
 # Download and extract cpp sources
 WORKDIR /workspaces/cpp/sources/
 
-ARG EMSDK_VERSION=4.0.12
+ARG EMSDK_VERSION=4.0.13
 ENV EMSDK_PATH=/workspaces/cpp/sources/emsdk-${EMSDK_VERSION}
 
 RUN wget -c https://github.com/emscripten-core/emsdk/archive/refs/tags/${EMSDK_VERSION}.tar.gz -O - | tar -xz
