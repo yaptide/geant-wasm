@@ -7,6 +7,13 @@ import  { default as initG4PARTICLEXS }  from './geant4_wasm/preload/preload_G4P
 import  { default as initG4SAIDDATA }  from './geant4_wasm/preload/preload_G4SAIDDATA2.0';
 import  { default as initPhotoEvaporation }  from './geant4_wasm/preload/preload_PhotonEvaporation6.1';
 
+const s3_prefix_map: Record<string, string> = {
+    ".wasm": "https://s3p.cloud.cyfronet.pl/geant4-wasm/",
+    ".data": "https://s3p.cloud.cyfronet.pl/geant4-wasm/datafiles/",
+    ".metadata": "https://s3p.cloud.cyfronet.pl/geant4-wasm/datafiles/",
+    ".json": "https://s3p.cloud.cyfronet.pl/geant4-wasm/lazy_files_metadata/",
+};
+
 /* eslint-disable-next-line no-restricted-globals  */
 var ctx: Worker = self as any; // TypeScript type assertion to treat self as a Worker
 
@@ -57,11 +64,11 @@ var preModule = {
     },
     locateFile: function (path: any, prefix: any) {
         // if it's a mem init file, use a custom dir
-        if (path.endsWith(".wasm")) return "/geant4_wasm/" + path;
-        if (path.endsWith(".data") || path.endsWith(".metadata")) {
-            var endpath = "/geant4_wasm/data/" + path
-            return endpath; 
+        const ext = path.slice(path.lastIndexOf('.'));
+        if (ext in s3_prefix_map) {
+            return s3_prefix_map[ext] + path;
         }
+
         // otherwise, use the default, the prefix (JS file's dir) + the path
         return prefix + path;
         },
@@ -111,16 +118,17 @@ ctx.onmessage = async (event: MessageEvent) => {
                 module.FS_createPath('/data', 'PhotonEvaporation6.1', true, true);
 
                 const jsonFiles = [
-                    "/geant4_wasm/lazy_files_jsons/load_G4EMLOW8.6.1.json",
-                    "/geant4_wasm/lazy_files_jsons/load_G4ENSDFSTATE3.0.json",
-                    "/geant4_wasm/lazy_files_jsons/load_G4NDL4.7.1.json",
-                    "/geant4_wasm/lazy_files_jsons/load_G4PARTICLEXS4.1.json",
-                    "/geant4_wasm/lazy_files_jsons/load_G4SAIDDATA2.0.json",
-                    "/geant4_wasm/lazy_files_jsons/load_PhotonEvaporation6.1.json"
+                    "load_G4EMLOW8.6.1.json",
+                    "load_G4ENSDFSTATE3.0.json",
+                    "load_G4NDL4.7.1.json",
+                    "load_G4PARTICLEXS4.1.json",
+                    "load_G4SAIDDATA2.0.json",
+                    "load_PhotonEvaporation6.1.json"
                 ];
 
                 for (const jsonFile of jsonFiles) {
-                    await fetch(jsonFile)
+                    const path = s3_prefix_map[".json"] + jsonFile;
+                    await fetch(path)
                         .then(response => {
                             if (!response.ok) {
                                 throw new Error("HTTP error " + response.status);
@@ -290,11 +298,12 @@ ctx.onmessage = async (event: MessageEvent) => {
                     return module.Geant4_GDML();
                 });
 
+                console.log("GDML run result:", gdmlResult);
+
                 const result_data = await mod.then((module) => {
                     return module.FS.readFile("cylz_fluence.txt", { encoding: "utf8" });
                 });
 
-                console.log("GDML result:", result_data);
                 ctx.postMessage({
                     type: "gdmlResult",
                     result: gdmlResult
