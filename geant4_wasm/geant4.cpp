@@ -24,6 +24,12 @@
 
 #include "QBBC.hh"
 
+void (*raportProgress)(int);
+
+void Geant4_setProgresFunc(uint64_t funcPointer) {
+    raportProgress =  reinterpret_cast<void (*)(int)>(funcPointer);
+}
+
 int Geant4_init() {
     auto runManager = G4RunManagerFactory::CreateRunManager(G4RunManagerType::Default);
 
@@ -77,10 +83,15 @@ int Geant4_GDML() {
     new G4TScoreHistFiller<G4AnalysisManager>;
 
     G4UImanager *UImanager = G4UImanager::GetUIpointer();
+     UImanager->ApplyCommand("/run/verbose 0");
+    UImanager->ApplyCommand("/event/verbose 0");
+    UImanager->ApplyCommand("/tracking/verbose 0");
 
     G4String command = "/control/execute ";
     G4String fileName = "init.mac";
     UImanager->ApplyCommand(command + fileName);
+
+
 
     return 0;
 }
@@ -93,6 +104,7 @@ int Geant4_run() {
 
 #ifdef __EMSCRIPTEN__
 EMSCRIPTEN_BINDINGS(my_module) {
+        emscripten::function("Geant4_setProgresFunc", &Geant4_setProgresFunc);
     emscripten::function("Geant4_init", &Geant4_init);
     emscripten::function("Geant4_GDML", &Geant4_GDML);
     emscripten::function("Geant4_run", &Geant4_run);

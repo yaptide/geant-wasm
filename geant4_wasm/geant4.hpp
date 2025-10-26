@@ -33,6 +33,7 @@ public:
     }
 };
 
+void Geant4_setProgresFunc(uint64_t funcPointer);
 int Geant4_init();
 int Geant4_GDML();
 int Geant4_run();

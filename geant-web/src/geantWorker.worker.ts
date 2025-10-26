@@ -14,6 +14,13 @@ const s3_prefix_map: Record<string, string> = {
     ".json": "https://s3p.cloud.cyfronet.pl/geant4-wasm/lazy_files_metadata/",
 };
 
+// const s3_prefix_map: Record<string, string> = {
+//     ".wasm": "/geant4_wasm/",
+//     ".data": "/geant4_wasm/data/",
+//     ".metadata": "/geant4_wasm/data/",
+//     ".json": "/geant4_wasm/lazy_files_jsons/",
+// };
+
 /* eslint-disable-next-line no-restricted-globals  */
 var ctx: Worker = self as any; // TypeScript type assertion to treat self as a Worker
 
@@ -75,17 +82,28 @@ var preModule = {
 };
 
 var mod = createMainModule(preModule);
-mod.then((module) => {
-    const tClass = new module.TestClass(1, 2);
 
-    console.log(tClass.testMethod());
-    const vec = new module.vector_int();
-    vec.push_back(1);
-    vec.push_back(2);
-    vec.push_back(3);
-    
-    console.log(tClass.complicatedFunction(vec));
+function progressCallback(progress: number) {
+    postMessage({ type: 'gdmlProgress', data: progress });
+}
+
+mod.then((module) => {
+    const ptr = module.addFunction(progressCallback, "vi");
+    module.Geant4SetProgressFunction(ptr);
 });
+
+
+const tryLoadingDatasets = async (datasetsList: Function[]) => {
+    for (const loadDataset of datasetsList) {
+        try {
+            await loadDataset(mod);
+            console.log("Dataset loaded successfully.");
+        } catch (error: unknown) {
+            console.error("Error loading dataset:", (error as Error).message);
+            return Promise.reject(error);
+        }    
+    }
+}
 
 ctx.onmessage = async (event: MessageEvent) => {
      switch (event.data.type) {
@@ -95,10 +113,11 @@ ctx.onmessage = async (event: MessageEvent) => {
                 console.log("Initializing lazy files...");
                 try {
                     await initG4ENSDFSTATE(module);
-                    await initG4EMLOW(module);
-                    await initG4NDL(module);
+                    // await initG4EMLOW(module);
+                    // await initG4NDL(module);
                     await initG4PARTICLEXS(module);
-                    await initG4SAIDDATA(module);
+                    console.log("G4PARTICLEXS initialized.");
+                    // await initG4SAIDDATA(module);
                     await initPhotoEvaporation(module);
                 } catch (error: unknown) {
                     console.error("Error initializing lazy files:", (error as Error).message);
@@ -295,7 +314,7 @@ ctx.onmessage = async (event: MessageEvent) => {
 /score/dumpQuantityToFile Pr fluxdiff diff.txt
 `
                     );
-                    return module.Geant4_GDML();
+                    return module.Geant4GDMRun("geom.gdml", "init.mac");
                 });
 
                 console.log("GDML run result:", gdmlResult);
@@ -303,6 +322,8 @@ ctx.onmessage = async (event: MessageEvent) => {
                 const result_data = await mod.then((module) => {
                     return module.FS.readFile("cylz_fluence.txt", { encoding: "utf8" });
                 });
+
+                console.log("GDML result data:", result_data);
 
                 ctx.postMessage({
                     type: "gdmlResult",

@@ -30,7 +30,8 @@ if (DEFINED EMSCRIPTEN)
                          -s TOTAL_MEMORY=512MB \
                          -s ENVIRONMENT='worker' \
                          -s FORCE_FILESYSTEM  \
-                         -s EXPORTED_RUNTIME_METHODS='[\"FS\"]' \
+                         -s EXPORTED_RUNTIME_METHODS='[\"FS\", \"addFunction\"]' \
+                         -s ALLOW_TABLE_GROWTH \
                          --use-preload-cache \
                          --pre-js ./setup_env.js \
                          -lembind")
@@ -71,6 +72,7 @@ if (DEFINED EMSCRIPTEN)
                                                         --export-es6
                                                         --no-node
                                                         --separate-metadata
+                                                        --lz4
                         COMMENT "Packaging dataset ${dataset} for Emscripten"
                 )
         endforeach(dataset ${DATASETS_LIST})

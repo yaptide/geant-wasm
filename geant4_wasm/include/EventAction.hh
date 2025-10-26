@@ -2,8 +2,7 @@
 
 #include "G4UserEventAction.hh"
 #include "globals.hh"
-
-class G4Event;
+#include <G4Event.hh>
 
 namespace B1
 {
