@@ -8,6 +8,6 @@ void print(int n) {
 }
 
 int main() {
-    Geant4_setProgresFunc(reinterpret_cast<uint64_t>(&print));
-    std::cout << Geant4_GDML() << std::endl;
+    Geant4SetProgressFunction(reinterpret_cast<uint64_t>(&print));
+    std::cout << Geant4GDMRun("/workspaces/geant-wasm/inputs/geom.gdml", "/workspaces/geant-wasm/inputs/init.mac") << std::endl;
 }

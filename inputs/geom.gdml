@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<gdml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://cern.ch/service-spi/app/releases/GDML/schema/gdml.xsd">
+
+  <define/>
+
+  <materials>
+    <material name="BlackHole" state="solid">
+      <T unit="K" value="293.15"/>
+      <MEE unit="eV" value="823"/>
+      <D unit="g/cm3" value="1e+8"/>
+      <fraction n="1" ref="G4_Pb"/>
+    </material>
+  </materials>
+
+  <solids>
+    <tube aunit="deg" deltaphi="360" lunit="mm" name="solidWater" rmax="50" rmin="0" startphi="0" z="200"/>
+    <tube aunit="deg" deltaphi="360" lunit="mm" name="solidVacuum" rmax="55" rmin="0" startphi="0" z="220"/>
+    <tube aunit="deg" deltaphi="360" lunit="mm" name="solidWorld" rmax="60" rmin="0" startphi="0" z="240"/>
+  </solids>
+
+  <structure>
+    <volume name="logicWater">
+      <materialref ref="G4_WATER"/>
+      <solidref ref="solidWater"/>
+    </volume>
+    <volume name="logicVacuum">
+      <materialref ref="G4_Galactic"/>
+      <solidref ref="solidVacuum"/>
+      <physvol copynumber="1" name="physWater">
+        <volumeref ref="logicWater"/>
+        <position name="physWater_pos" unit="mm" x="0" y="0" z="-5"/>
+      </physvol>
+    </volume>
+    <volume name="logicWorld">
+      <materialref ref="BlackHole"/>
+      <solidref ref="solidWorld"/>
+      <physvol copynumber="1" name="physVacuum">
+        <volumeref ref="logicVacuum"/>
+      </physvol>
+    </volume>
+  </structure>
+
+  <setup name="Default" version="1.0">
+    <world ref="logicWorld"/>
+  </setup>
+
+</gdml>

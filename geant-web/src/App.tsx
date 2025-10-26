@@ -11,8 +11,7 @@ function App() {
         <button onClick={load}>Load</button>
         <button onClick={loadDeps}>LoadDeps</button>
         <button onClick={loadDepsLazy}>LoadDepsLazy</button>
-        <button onClick={start}>Start</button>
-        <button onClick={gdml}>Run GDML</button>
+        <button onClick={gdml}>Run</button>
       </header>
     </div>
   );
@@ -65,14 +64,6 @@ async function loadDepsLazy() {
     return;
   }
   worker.postMessage({ type: 'loadDepsLazy' });
-}
-
-async function start() {
-  if (!worker) {
-    console.error('Worker is not initialized. Please load the worker first.');
-    return;
-  }
-  worker.postMessage({ type: 'runSimulation' });
 }
 
 async function gdml() {

@@ -7,19 +7,19 @@ import  { default as initG4PARTICLEXS }  from './geant4_wasm/preload/preload_G4P
 import  { default as initG4SAIDDATA }  from './geant4_wasm/preload/preload_G4SAIDDATA2.0';
 import  { default as initPhotoEvaporation }  from './geant4_wasm/preload/preload_PhotonEvaporation6.1';
 
-const s3_prefix_map: Record<string, string> = {
-    ".wasm": "https://s3p.cloud.cyfronet.pl/geant4-wasm/",
-    ".data": "https://s3p.cloud.cyfronet.pl/geant4-wasm/datafiles/",
-    ".metadata": "https://s3p.cloud.cyfronet.pl/geant4-wasm/datafiles/",
-    ".json": "https://s3p.cloud.cyfronet.pl/geant4-wasm/lazy_files_metadata/",
-};
-
 // const s3_prefix_map: Record<string, string> = {
-//     ".wasm": "/geant4_wasm/",
-//     ".data": "/geant4_wasm/data/",
-//     ".metadata": "/geant4_wasm/data/",
-//     ".json": "/geant4_wasm/lazy_files_jsons/",
+//     ".wasm": "https://s3p.cloud.cyfronet.pl/geant4-wasm/",
+//     ".data": "https://s3p.cloud.cyfronet.pl/geant4-wasm/datafiles/",
+//     ".metadata": "https://s3p.cloud.cyfronet.pl/geant4-wasm/datafiles/",
+//     ".json": "https://s3p.cloud.cyfronet.pl/geant4-wasm/lazy_files_metadata/",
 // };
+
+const s3_prefix_map: Record<string, string> = {
+    ".wasm": "/geant4_wasm/",
+    ".data": "/geant4_wasm/data/",
+    ".metadata": "/geant4_wasm/data/",
+    ".json": "/geant4_wasm/lazy_files_jsons/",
+};
 
 /* eslint-disable-next-line no-restricted-globals  */
 var ctx: Worker = self as any; // TypeScript type assertion to treat self as a Worker
@@ -92,19 +92,6 @@ mod.then((module) => {
     module.Geant4SetProgressFunction(ptr);
 });
 
-
-const tryLoadingDatasets = async (datasetsList: Function[]) => {
-    for (const loadDataset of datasetsList) {
-        try {
-            await loadDataset(mod);
-            console.log("Dataset loaded successfully.");
-        } catch (error: unknown) {
-            console.error("Error loading dataset:", (error as Error).message);
-            return Promise.reject(error);
-        }    
-    }
-}
-
 ctx.onmessage = async (event: MessageEvent) => {
      switch (event.data.type) {
         case "loadDepsData": {
@@ -113,11 +100,10 @@ ctx.onmessage = async (event: MessageEvent) => {
                 console.log("Initializing lazy files...");
                 try {
                     await initG4ENSDFSTATE(module);
-                    // await initG4EMLOW(module);
-                    // await initG4NDL(module);
+                    await initG4EMLOW(module);
+                    await initG4NDL(module);
                     await initG4PARTICLEXS(module);
-                    console.log("G4PARTICLEXS initialized.");
-                    // await initG4SAIDDATA(module);
+                    await initG4SAIDDATA(module);
                     await initPhotoEvaporation(module);
                 } catch (error: unknown) {
                     console.error("Error initializing lazy files:", (error as Error).message);
@@ -168,26 +154,6 @@ ctx.onmessage = async (event: MessageEvent) => {
             });
         break;
         }
-        case "runSimulation":
-            try {
-                console.log("Running simulation...");
-                const initResult = await mod.then((module) => {
-                    module.Geant4_init()
-                });
-                console.log("Initialization result:", initResult);
-
-                const result = await mod.then((module) => module.Geant4_run());
-                ctx.postMessage({
-                    type: "result",
-                    result: result
-                });
-            } catch (error: unknown) {
-                ctx.postMessage({
-                    type: "error",
-                    message: (error as Error).message
-                });
-            }
-            break;
         case "runGDML":
             try {
                 console.log("Running GDML simulation...");
