@@ -1,0 +1,4 @@
+# mesh name: Pr
+# primitive scorer name: fluxdiff
+# i, i, i, total(value) [percm2], total(val^2), entry
+0,0,0,9124.946452069176,571.0908833281269,147753
